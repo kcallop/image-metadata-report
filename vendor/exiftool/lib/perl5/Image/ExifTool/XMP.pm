@@ -43,14 +43,14 @@
 package Image::ExifTool::XMP;
 
 use strict;
-use vars qw($VERSION $AUTOLOAD @ISA @EXPORT_OK %stdXlatNS %nsURI %latConv %longConv
+use vars qw($VERSION $AUTOLOAD @ISA @EXPORT_OK %stdPath %stdXlatNS %nsURI %latConv %longConv
             %dateTimeInfo %xmpTableDefaults %specialStruct %sDimensions %sArea %sColorant);
 use Image::ExifTool qw(:Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 require Exporter;
 
-$VERSION = '3.81';
+$VERSION = '3.82';
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(EscapeXML UnescapeXML);
 
@@ -72,7 +72,7 @@ sub ConvertRationalList($);
 sub WriteGSpherical($$$);
 
 # standard path locations for XMP in major file types
-my %stdPath = (
+%stdPath = (
     JPEG => 'JPEG-APP1-XMP',
     TIFF => 'TIFF-IFD0-XMP',
     PSD => 'PSD-XMP',
@@ -3481,7 +3481,7 @@ sub ConvertXMPDate($;$)
 sub ConvertRational($)
 {
     my $val = $_[0];
-    $val =~ m{^(-?\d+)/(-?\d+)$} or return undef;
+    $val =~ m{^\+?(-?\d+)/(-?\d+)$} or return undef;
     if ($2 != 0) {
         $_[0] = $1 / $2; # calculate quotient
     } elsif ($1) {

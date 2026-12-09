@@ -57,7 +57,7 @@ use vars qw($VERSION $AUTOLOAD @formatSize @formatName %formatNumber %intFormat
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::MakerNotes;
 
-$VERSION = '4.67';
+$VERSION = '4.68';
 
 sub ProcessExif($$$);
 sub WriteExif($$$);
@@ -621,6 +621,17 @@ my %ind = (
             DataTag => 'OtherImage',
         },
         {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLStart',
+            IsOffset => 1,
+            IsImageData => 1,
+            OffsetPair => 0x117,  # point to associated byte counts
+            DataTag => 'EmbeddedJXL',
+        },
+        {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
             Name => 'PreviewJXLStart',
             IsOffset => 1,
@@ -721,6 +732,15 @@ my %ind = (
             Name => 'OtherImageLength',
             OffsetPair => 0x111,   # point to associated offset
             DataTag => 'OtherImage',
+        },
+        {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLLength',
+            OffsetPair => 0x111,   # point to associated offset
+            DataTag => 'EmbeddedJXL',
         },
         {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
